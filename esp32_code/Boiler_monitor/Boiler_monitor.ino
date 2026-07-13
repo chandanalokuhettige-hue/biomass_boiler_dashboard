@@ -254,31 +254,47 @@ bool validTemperature(float t) {
 // ==========================
 // WIFI CONNECTION
 // ==========================
+const char* wifiStatusToString(wl_status_t status) {
+  switch (status) {
+    case WL_IDLE_STATUS:     return "IDLE";
+    case WL_NO_SSID_AVAIL:   return "NO_SSID_AVAIL (SSID not found - check WIFI_SSID / router in range)";
+    case WL_SCAN_COMPLETED:  return "SCAN_COMPLETED";
+    case WL_CONNECTED:       return "CONNECTED";
+    case WL_CONNECT_FAILED:  return "CONNECT_FAILED (usually wrong password)";
+    case WL_CONNECTION_LOST: return "CONNECTION_LOST";
+    case WL_DISCONNECTED:    return "DISCONNECTED";
+    default:                 return "UNKNOWN";
+  }
+}
+
 void connectWiFi() {
-  Serial.print("\nConnecting to WiFi: ");
+  Serial.print("\n[WiFi] Connecting to: ");
   Serial.println(WIFI_SSID);
-  
+
   WiFi.disconnect();
   delay(100);
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  
+
   int retryCount = 0;
   while (WiFi.status() != WL_CONNECTED && retryCount < 20) {
     delay(500);
-    Serial.print(".");
+    Serial.printf(" [%d] status=%s\n", retryCount, wifiStatusToString(WiFi.status()));
     retryCount++;
   }
-  
+
   if (WiFi.status() == WL_CONNECTED) {
-    Serial.println("\n[WiFi] Connected successfully!");
+    Serial.println("[WiFi] Connected successfully!");
     Serial.print("[WiFi] IP Address: ");
     Serial.println(WiFi.localIP());
+    Serial.print("[WiFi] Gateway: ");
+    Serial.println(WiFi.gatewayIP());
     Serial.print("[WiFi] Signal Strength (RSSI): ");
     Serial.print(WiFi.RSSI());
     Serial.println(" dBm");
   } else {
-    Serial.println("\n[WiFi] Connection FAILED. Please check credentials.");
+    Serial.print("[WiFi] Connection FAILED. Final status: ");
+    Serial.println(wifiStatusToString(WiFi.status()));
   }
 }
 
